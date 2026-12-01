@@ -22,6 +22,7 @@ Even `0.5B`–`1.5B` AI models need `~600 MB–1.8 GB` of RAM, which leaves out 
 
 | Model | Command | Topology | Disk Size | Active RAM |
 | :--- | :--- | :--- | :---: | :---: |
+| **Orca XXS (`15L`)** | `nioxs orca-xxs` | **`6 × ~81.6M Q4_K_M`** (`lead`, `reasoner`, `explain-docs`, `writing-edit`, `ops-cli`, `general`; sequential 1 at a time) | **`~386 MiB`** | **`70.7–78.9 MB`** |
 | **Orca XS** | `nioxs orca-xs` | **`23 × 135M`** (`Lead`, `Web Scout`, `Guard`, `Reasoning-Think`, + `19` specialist pods; 1 active at a time) | `~2.3 GB` | **`~200–300 MB`** |
 | **Mink S** | `nioxs mink-s` | **`0.5B IQ3_XXS`** (`Reflex` + `0.5B` Wave 1 LoRAs + `/teach` memory + `--verify`) | **`319 MB`** | **`624.1 MB`** |
 | **Mink XS** | `nioxs mink-xs` | **`2 × 135M`** (edge chat, Q&A, `/teach` memory, light scripts) | **`202 MB`** | **`~334 MB`** |
@@ -72,6 +73,34 @@ nioxs mink-s --retries 16 "write a python function to merge two sorted lists"
 nioxs orca-xs "write a python function to add two numbers"
 nioxs orca-xs --relay --retries 8 "write me js lang do-while loop"
 ```
+
+---
+
+## 🔬 Orca XXS (`15L Q4_K_M` — `< 80 MB` Peak RSS Edge Fleet)
+
+**Orca XXS (`15L Q4_K_M`)** is built for ultra-small devices (`< 100 MB` Peak RSS, `~386 MiB` total disk) by pruning `SmolLM2-135M-Instruct` by 50% (`15` evenly spaced layers, `~81.6M` params, `63.78 MiB` per pod), dropping heavy coding/SQL, and running **1 pod at a time sequentially** in native Zig [`nioxxs`](https://github.com/nio-labs/nio-xs/blob/main/crates/xxs-zig/src/main.zig) (`70.7–78.9 MB` Peak RSS, `~1.0–2.5s` per pod call).
+
+### 6-Pod Capability Fleet
+| Role | Pod ID | Responsibility |
+| :--- | :--- | :--- |
+| **Router (1)** | `lead` | Fast intent classification (`< 1s`) across the 5 specialist pods, or direct reply for greetings/trivial prompts |
+| **Reasoner (1)** | `reasoner` | 3–5 bullet plans, pros/cons, troubleshooting checklists, and small-decision breakdowns |
+| **Action (4)** | `explain-docs` | Plain-English technical/concept explanations & crisp bullet summaries |
+| | `writing-edit` | Grammar fixes, email/message drafting, rewriting & tone cleanup |
+| | `ops-cli` | Quick shell, Git, Linux, Docker & operational commands/checklists |
+| | `general` | Everyday concise Q&A, definitions & simple daily assistant tasks |
+
+### What Orca XXS (`15L Q4_K_M`) Can Do vs. Cannot Do
+
+| Category | ✅ Can Do (Recommended Use Cases) | ❌ Cannot Do (Use `Mink S` / `Orca Nano`+ Instead) |
+| :--- | :--- | :--- |
+| **Small Decisions & Planning** | Manage small decisions with pros/cons lists, 3–5 bullet action plans, and troubleshooting checklists (`reasoner`) | Deep strategic planning, long multi-constraint optimization, or multi-step chain-of-thought math |
+| **Simple Questions & Q&A** | Answer simple everyday questions, quick definitions, and basic factual lookups (`general`) | Up-to-date web facts, niche/obscure trivia, or guaranteed hallucination-free encyclopedic recall |
+| **Explanations & Summaries** | Explain technical concepts in plain English and summarize short paragraphs into crisp bullets (`explain-docs`) | Long-document synthesis (multi-page PDFs/logs) — edge context is short (`max_length=320`) |
+| **Writing & Editing** | Fix grammar/typos, clean up tone, rewrite short sentences, and draft concise emails/messages (`writing-edit`) | Long-form essays, creative fiction, or multi-page technical specifications |
+| **CLI & Ops Commands** | Provide quick, standard Linux/Git/Docker one-liners and short operational checklists (`ops-cli`) | Complex bash/Ansible/Terraform orchestration or debugging multi-service production outages |
+| **Coding & SQL** | *(Intentionally dropped in 15L)* — only trivial 1–2 line shell snippets via `ops-cli` | Python/Rust/TS/Go synthesis, HumanEval/MBPP coding tasks, multi-file refactors, or complex SQL queries |
+| **Memory & Execution** | Sequential 1-pod-at-a-time execution in `nioxxs` (`< 80 MB` Peak RSS, `~386 MiB` total disk) | Simultaneous multi-pod loading (pushes RSS to `~130–155 MB`) |
 
 ---
 
