@@ -12,7 +12,7 @@
 Even `0.5B`–`1.5B` AI models need `~600 MB–1.8 GB` of RAM, which leaves out Raspberry Pi Zeros, `512 MB` IoT boards, and legacy hardware. **Nio Tiny** is our **experimental `135M` edge line** (`Orca XS` & `Tiny Meerkat`) testing how far **specialist routing, web grounding, `/teach` memory, and `--verify` self-repair** can stretch at `101 MB` per pod and `~250 MB` active RAM.
 
 > **Honest expectations:** At `135M` parameters, Nio Tiny is best suited for **short scripts, simple helper functions, quick offline Q&A, and edge AI experiments** — not complex multi-file software engineering. For heavy daily coding, use [**Nio Orca**](https://github.com/nio-labs/nio-orca) (`85–92%` HumanEval) or [**Nio Meerkat**](https://github.com/nio-labs/nio-mink).
-- **`Orca XS` (`23 × 135M`):** `23` specialist micro-pods loaded **1 at a time** so active RAM stays `~250 MB`, with `3.4×` HumanEval recovery under 16-round `--verify`.
+- **`Orca XS` (`13 × 135M`):** `13` capability micro-pods aligned with `Orca S` (`lead`, `pod-0`..`pod-5`, + `6` Reasoners) loaded **1 at a time** so active RAM stays `~250 MB`, with `3.4×` HumanEval recovery under 16-round `--verify`.
 - **`Mink S` (`0.5B IQ3_XXS`, formerly `Tiny Meerkat`):** **`319 MB`** `IQ3_XXS` `0.5B` Reflex model (`67.68%` HumanEval, `70.0%` MBPP, `624.1 MB` RSS) with `0.5B` Wave 1 LoRAs, `/teach` memory, and `--verify`.
 - **`Mink XS` (`2 × 135M`):** **`202 MB`** edge companion (`~334 MB` RSS) tuned for fast chat, Q&A, and lightweight scripts.
 
@@ -23,7 +23,7 @@ Even `0.5B`–`1.5B` AI models need `~600 MB–1.8 GB` of RAM, which leaves out 
 | Model | Command | Topology | Disk Size | Active RAM |
 | :--- | :--- | :--- | :---: | :---: |
 | **Orca XXS (`15L`)** | `nioxs orca-xxs` | **`6 × ~81.6M Q4_K_M`** (`lead`, `reasoner`, `explain-docs`, `writing-edit`, `ops-cli`, `general`; sequential 1 at a time) | **`~386 MiB`** | **`70.7–78.9 MB`** |
-| **Orca XS** | `nioxs orca-xs` | **`23 × 135M`** (`Lead`, `Web Scout`, `Guard`, `Reasoning-Think`, + `19` specialist pods; 1 active at a time) | `~2.3 GB` | **`~200–300 MB`** |
+| **Orca XS** | `nioxs orca-xs` | **`13 × 135M`** (aligned with `Orca S`: `lead`, `pod-0`..`pod-5`, `reasoner`, `architect`, `algo/repair/test/security-reasoner`; 1 active at a time) | `~1.3 GB` | **`~200–300 MB`** |
 | **Mink S** | `nioxs mink-s` | **`0.5B IQ3_XXS`** (`Reflex` + `0.5B` Wave 1 LoRAs + `/teach` memory + `--verify`) | **`319 MB`** | **`624.1 MB`** |
 | **Mink XS** | `nioxs mink-xs` | **`2 × 135M`** (edge chat, Q&A, `/teach` memory, light scripts) | **`202 MB`** | **`~334 MB`** |
 
@@ -39,7 +39,7 @@ Even `0.5B`–`1.5B` AI models need `~600 MB–1.8 GB` of RAM, which leaves out 
 | **4** | **`Mink S`** (`0.5B IQ3_XXS`, 16-round) | **`0.5B`** | **`1` pod (`319 MB`)** | **`67.68%`** (`111/164`) | **`70.0%`** (`70/100`) | **`624.1 MB`** | **`~15–25 w/s`** |
 | **5** | `SmolLM2-1.7B-Instruct` (`FP16`, Pass@1)* | `1.7B` | `1` pod | `~37.2%` | — | `~3.4 GB` | — |
 | **6** | `SmolLM2-360M-Instruct` (`FP16`, Pass@1)* | `360M` | `1` pod | `~16.5%` | — | `~750 MB` | — |
-| **7** | **`Orca XS`** (`23× 135M`, 16-round) | **`135M`** | **`23 pods / 3.11B`** (`~2.3 GB`, `101 MB/pod`) | **`14.63%`** (`24/164`) | **`26.0%`** (`26/100`) | **`~333 MB`** | **`~40+ w/s`** |
+| **7** | **`Orca XS`** (`13× 135M`, 16-round) | **`135M`** | **`13 pods / 1.76B`** (`~1.3 GB`, `101 MB/pod`) | **`14.63%`** (`24/164`)* | **`26.0%`** (`26/100`)* | **`~333 MB`** | **`~40+ w/s`** |
 | **8** | **`Mink XS`** (`2× 135M`, 16-round) | **`135M`** | **`2 pods`** (`202 MB`) | **`10.37%`** (`17/164`) | **`26.0%`** (`26/100`) | **`~334 MB`** | **`~40+ w/s`** |
 | **9** | `SmolLM2-135M-Instruct` (`FP16`, Pass@1)* | `135M` | `1` pod | `~7.9%` | — | `~300 MB` | — |
 
@@ -59,7 +59,7 @@ curl -fsSL https://raw.githubusercontent.com/nio-labs/nio-xs/main/install.sh | b
 # 2-model self-healing herd (~202 MB total)
 nioxs pull mink-s
 
-# 23-pod specialist fleet (~2.3 GB total, ~250 MB active RAM)
+# 13-pod capability fleet aligned with Orca S (~1.3 GB total, ~250 MB active RAM)
 nioxs pull orca-xs
 ```
 
